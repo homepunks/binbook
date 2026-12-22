@@ -36,3 +36,9 @@ if(SANITIZE)
   target_link_options(binbook PRIVATE -fsanitize=address,undefined)
 endif()
 
+enable_testing()
+
+add_executable(util_test tests/util_test.cpp)
+target_include_directories(util_test PRIVATE src)
+target_compile_options(util_test PRIVATE -Wall -Wextra -Wpedantic)
+add_test(NAME util_test COMMAND util_test)
