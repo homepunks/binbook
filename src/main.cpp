@@ -1,6 +1,7 @@
 #include <boost/asio.hpp>
 #include <openssl/err.h>
 #include <openssl/ssl.h>
+#include <simdjson.h>
 
 #include <print>
 #include <cstdlib>
@@ -10,6 +11,7 @@
 #include <exception>
 
 #include "config.hpp"
+#include "trade.hpp"
 
 auto main() -> int {
   try { 
@@ -41,6 +43,7 @@ auto main() -> int {
     std::println("ws handshake ok, reading {}", bb::config::TARGET);
 
     beast::flat_buffer buf{};
+    simdjson::ondemand::parser parser;
     while (true) {
       buf.clear();
       beast::error_code ec;
@@ -50,7 +53,14 @@ auto main() -> int {
         break;
       }
       if (ec) throw beast::system_error{ec};
+
+      const std::string_view json{static_cast<const char*>(buf.cdata().data()), buf.size()};
       std::println("{}", beast::buffers_to_string(buf.data()));
+      if (const auto t = bb::parse_trade(parser, json))
+        std::println("{} price={} qty={}", t->id, t->price, t->qty);
+      else {
+        std::println(stderr, "bad json: {}", json);
+      }
     }
   } catch (const std::exception& e) {
     std::println(stderr, "error: {}", e.what());
