@@ -1,1 +1,1 @@
-an excuse to try out ninja "backend" for cmake
+an excuse to try out ninja "backend" for cmake and simdjson
