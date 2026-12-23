@@ -28,8 +28,17 @@ find_package(Threads REQUIRED)
 
 option(SANITIZE "ASan + UBSan" OFF)
 
+include(FetchContent)
+FetchContent_Declare(
+  simdjson 
+  GIT_REPOSITORY https://github.com/simdjson/simdjson.git
+  GIT_TAG v5.5.0
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(simdjson)
+
 add_executable(binbook src/main.cpp)
-target_link_libraries(binbook PRIVATE boost_headers OpenSSL::SSL OpenSSL::Crypto Threads::Threads)
+target_link_libraries(binbook PRIVATE boost_headers OpenSSL::SSL OpenSSL::Crypto Threads::Threads simdjson::simdjson)
 target_compile_options(binbook PRIVATE -Wall -Wextra -Wpedantic)
 if(SANITIZE)
   target_compile_options(binbook PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
